@@ -1,393 +1,201 @@
 <script setup lang="ts">
-import { isDoStatement } from 'typescript'
-import { computed, onMounted, ref, watch, watchEffect } from 'vue'
+import { ref, onMounted } from 'vue'
+import Header from './components/Header.vue'
 import Notes from './components/Notes.vue'
-import {
-  IconDoorExit,
-  IconEdit,
-  IconGlobe,
-  IconLanguage,
-  IconSun,
-  IconTrash,
-} from '@tabler/icons-vue'
 
-interface ITodo {
-  id: number
-  title: string
-  description: string
-  isDone: boolean
-}
+// Состояние приложения
+const isLoading = ref(true)
+const theme = ref<'light' | 'dark'>('light')
 
-const total = computed(() => todoList.value.length)
-const counter = computed(() => todoList.value.filter((todo) => todo.isDone).length)
-
-const inputName = ref('')
-const inputDesc = ref('')
-const todoList = ref<ITodo[]>([])
-
-const addTodo = () => {
-  const newTodo = {
-    id: Date.now(),
-    title: inputName.value,
-    description: inputDesc.value,
-    isDone: false,
-  }
-
-  todoList.value.push(newTodo)
-  inputName.value = ''
-  inputDesc.value = ''
-}
-
+// Инициализация приложения
 onMounted(() => {
-  const save = localStorage.getItem('todos')
-  if (save) {
-    todoList.value = JSON.parse(save)
+  // Загрузка сохраненной темы
+  const savedTheme = localStorage.getItem('theme')
+  if (savedTheme) {
+    theme.value = savedTheme as 'light' | 'dark'
   }
+
+  // Имитация загрузки
+  setTimeout(() => {
+    isLoading.value = false
+  }, 500)
 })
 
-watch(
-  todoList,
-  (newVal) => {
-    localStorage.setItem('todos', JSON.stringify(newVal))
-  },
-  { deep: true },
-)
-
-// const isDisabledBtn = computed(() => {
-//   if (inputDesc.value.length >= 3 && inputName.value.length >= 3) {
-//     return false
-//   }
-//   return true
-// })
-
-//==============================================================
-
-// const isDisabledBtn = ref(true)
-
-// watch([inputName, inputDesc], () => editIsDisabledBtn())
-
-// const editIsDisabledBtn = () => {
-//   if (inputDesc.value.length >= 3 && inputName.value.length >= 3) {
-//     isDisabledBtn.value = false
-//   } else {
-//     isDisabledBtn.value = true
-//   }
-// }
-
-//=============================================================
-
-const isDisabledBtn = ref(true)
-
-const editIsDisabledBtn = () => {
-  if (inputDesc.value.length >= 3 && inputName.value.length >= 3) {
-    isDisabledBtn.value = false
-  } else {
-    isDisabledBtn.value = true
-  }
-}
-
-watchEffect(editIsDisabledBtn)
-
-const deleteTodo = (id: number) => {
-  todoList.value = todoList.value.filter((t) => t.id !== id)
-}
-
-const isEditing = ref<number | null>(null)
-
-const editItemTodo = (id: number) => {
-  isEditing.value = isEditing.value === id ? null : id
-
-  const item = todoList.value.find((t) => t.id === id)
-  if (item) {
-    return true
-  }
-  return false
+// Переключение темы
+const toggleTheme = () => {
+  theme.value = theme.value === 'light' ? 'dark' : 'light'
+  localStorage.setItem('theme', theme.value)
 }
 </script>
 
 <template>
-  <div class="wrapper">
-    <Notes>
-      <template #header>
-        <div class="header">
-          <div class="header_logo">
-            <a href="">
-              <img src="./assets/images/todo_logo.png" alt="logo" width="40px" />
-              <img src="./assets/images/guru.png" alt="logo" width="40px" />
+  <div class="app" :class="`theme-${theme}`">
+    <!-- Loader -->
+    <div v-if="isLoading" class="loader">
+      <div class="spinner"></div>
+      <p>Loading...</p>
+    </div>
 
-              <img src="./assets/images/guru_logo.png" alt="logo" width="40px" />
-            </a>
-          </div>
-          <div style="gap: 10px; display: flex; flex-direction: row">
-            <IconLanguage class="exit-icon" />
-            <IconSun class="exit-icon" />
-            <IconDoorExit class="exit-icon" />
-          </div>
-        </div>
-      </template>
-    </Notes>
+    <!-- Main App -->
+    <div v-else class="app-container">
+      <Header @toggle-theme="toggleTheme" :current-theme="theme" />
 
-    <section class="section-wrap">
-      <div class="sec-counter">
-        <h2>
-          Todos Done <span class="counter">{{ counter }} / {{ total }}</span>
-        </h2>
-      </div>
+      <main class="main-content">
+        <Notes />
+      </main>
 
-      <form class="sec-form">
-        <input type="text" v-model="inputName" placeholder="Title" />
-        <input type="text" v-model="inputDesc" placeholder="Description" />
-        <!-- <input type="text" :value="inputDesc" @change="inputDesc = $event.target.value" /> -->
-        <button
-          @click.prevent="addTodo()"
-          type="submit"
-          :disabled="isDisabledBtn"
-          :class="{ 'sec-send-button': !isDisabledBtn }"
-        >
-          Добавить
-        </button>
-      </form>
-
-      <span class="hr"></span>
-
-      <div class="list">
-        <ul class="list-todo">
-          <li v-for="(todo, index) in todoList" :key="todo.id">
-            <div>{{ index + 1 }}</div>
-
-            <div>
-              <input type="checkbox" v-model="todo.isDone" />
-            </div>
-
-            <div>
-              <template v-if="isEditing === todo.id">
-                <input type="text" v-model="todo.title" class="editInput" />
-                <input type="text" v-model="todo.description" class="editInput" />
-              </template>
-              <template v-else>
-                <h4 :class="{ done: todo.isDone }">
-                  <span>{{ todo.title }}</span>
-                </h4>
-                <span style="font-size: 14px" :class="{ done: todo.isDone }">
-                  {{ todo.description }}
-                </span>
-              </template>
-            </div>
-
-            <div
-              class="delete-btn"
-              style="
-                margin-left: auto;
-                display: flex;
-                gap: 10px;
-                flex-direction: column;
-                justify-content: space-between;
-              "
-            >
-              <div style="display: flex; flex-direction: row">
-                <IconEdit
-                  class="exit-icon"
-                  style="margin-left: auto"
-                  @click="editItemTodo(todo.id)"
-                />
-                <IconTrash class="exit-icon" @click="deleteTodo(todo.id)" />
-              </div>
-
-              <div style="margin-left: auto; display: flex; flex-direction: row">
-                <button
-                  class="btn-cancel"
-                  v-if="isEditing === todo.id"
-                  @click="isEditing = null"
-                  style="margin-right: 10px; min-width: max-content"
-                >
-                  Отмена
-                </button>
-                <button
-                  class="btn-save"
-                  v-if="isEditing === todo.id"
-                  @click="isEditing = null"
-                  style="margin-right: 10px; min-width: max-content"
-                >
-                  Сохранить
-                </button>
-              </div>
-            </div>
-          </li>
-        </ul>
-      </div>
-    </section>
+      <footer class="footer">
+        <p>&copy; 2024 TaskMaster. Made with ❤️</p>
+      </footer>
+    </div>
   </div>
 </template>
 
 <style>
+/* Global Styles */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-.wrapper {
+body {
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    'Roboto',
+    'Oxygen',
+    'Ubuntu',
+    'Cantarell',
+    'Fira Sans',
+    'Droid Sans',
+    'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* App Container */
+.app {
   min-height: 100vh;
-  padding: 20px;
-  color: #fff;
-  font-family: Arial, sans-serif;
-  background: linear-gradient(315deg, #4b4b4b 25%, #1ce793 /* ярко-зелёный акцент */);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-  display: flex;
-  flex-direction: column;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 
-.header {
-  display: flex;
-  justify-content: space-around;
+/* Light Theme */
+.theme-light {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #1a202c;
 }
 
-.section-wrap {
-  margin-top: 20px;
+/* Dark Theme */
+.theme-dark {
+  background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+  color: #f7fafc;
+}
+
+/* Loader */
+.loader {
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  color: white;
 }
 
-.sec-counter {
-  border: rgb(206, 77, 77) solid;
-  border-radius: 30px;
-  height: 10rem;
-  margin-bottom: 20px;
-  width: 400px;
-  text-align: center;
-  align-content: center;
-}
-
-.counter {
-  border: #4b4b4b solid;
-  background: #1ce793;
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
   border-radius: 50%;
-  padding: 20px;
-  color: rgb(206, 77, 77);
+  animation: spin 0.8s linear infinite;
 }
 
-.sec-form {
-  width: 400px;
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loader p {
+  margin-top: 20px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+/* App Container */
+.app-container {
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 5px;
+  padding: 20px;
 }
 
-.sec-form input {
-  padding: 10px;
-  border-radius: 10px;
-  border: none;
-  outline: none;
-}
-
-.sec-form button {
-  padding: 10px;
-  border-radius: 10px;
-  border: none;
-  outline: none;
-  margin-top: 5px;
-  background-color: #1ce793;
-}
-.sec-send-button:hover {
-  cursor: pointer;
-}
-.sec-send-button:active {
-  background-color: #4b4b4b;
-}
-
-.hr {
-  margin-top: 20px;
-  width: 30%;
-  border-top: 1px solid rgb(206, 77, 77);
-}
-
-.list {
-  margin-top: 20px;
-  width: 400px;
-}
-
-.list li {
-  border: 1px solid #4b4b4b;
-  border-radius: 10px;
-  list-style: none;
-  padding: 10px;
-  background: rgb(58, 86, 75);
-  margin-bottom: 5px;
-  display: flex;
-  gap: 5px;
-}
-
-.list li div {
-  word-break: break-word;
-}
-
-.list li div h4 {
-  margin-bottom: 5px;
-}
-
-.exit-icon:hover {
-  color: rgb(206, 77, 77);
-  cursor: pointer;
-}
-
-.btn-cancel,
-.btn-save {
-  padding: 5px 10px;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-}
-
-.btn-cancel {
-  background-color: rgb(206, 77, 77);
-  color: #fff;
-}
-
-.btn-save {
-  background-color: #1ce793;
-  color: #4b4b4b;
-}
-
-.editInput {
-  margin-bottom: 5px;
-  padding: 5px;
-  border-radius: 5px;
-  border: none;
-  outline: none;
+/* Main Content */
+.main-content {
+  flex: 1;
+  max-width: 1200px;
   width: 100%;
+  margin: 0 auto;
+  padding: 20px 0;
 }
 
-.list input[type='checkbox'] {
-  appearance: none;
-  width: 18px;
-  height: 18px;
-  border: 2px solid #1ce793;
-  border-radius: 4px;
-  background-color: transparent;
-  cursor: pointer;
-  position: relative;
-  transition: all 0.2s ease;
-}
-
-.list input[type='checkbox']:checked {
-  background-color: #1ce793;
-  border-color: #1ce793;
-}
-
-.list input[type='checkbox']:checked::after {
-  content: '✔';
-  position: absolute;
-  top: 0;
-  left: 2px;
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 30px 20px;
+  color: rgba(255, 255, 255, 0.8);
   font-size: 14px;
-  color: #4b4b4b;
 }
 
-.done {
-  text-decoration: line-through;
-  color: gray;
+.theme-dark .footer {
+  color: rgba(247, 250, 252, 0.6);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .app-container {
+    padding: 15px;
+  }
+
+  .main-content {
+    padding: 15px 0;
+  }
+
+  .footer {
+    padding: 20px 15px;
+    font-size: 12px;
+  }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.theme-dark ::-webkit-scrollbar-thumb {
+  background: rgba(102, 126, 234, 0.4);
+}
+
+.theme-dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(102, 126, 234, 0.6);
 }
 </style>
