@@ -1,0 +1,118 @@
+/*
+ * Responsive breakpoints used consistently across the app:
+ *   --  768px  → tablet → collapse layout: sidebar→tabs, desktop nav→burger, single column
+ *   --  560px  → reflow section content: setting rows stack, segmented controls go full-width
+ *   --  480px  → phone  → tighten paddings (Page / Card)
+ * Layouts prefer .container + flex / grid auto-fit (minmax) so the cells reflow
+ * fluidly with the viewport between these explicit breakpoints.
+ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-md);
+  line-height: var(--line-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  transition:
+    background var(--transition-base),
+    color var(--transition-base);
+}
+
+/* Shared layout wrapper — single source of page width */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+/* Typographic defaults */
+h1,
+h2,
+h3,
+h4 {
+  line-height: var(--line-tight);
+  font-weight: var(--weight-semibold);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+/* Accessible focus ring */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-hover);
+}
+
+/* Calmer custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+/* the guru assistant highlights the element it points you to */
+.guru-highlight {
+  position: relative;
+  z-index: 1;
+  border-radius: var(--radius-md);
+  box-shadow:
+    0 0 0 3px var(--color-accent),
+    0 0 0 8px var(--color-accent-soft);
+  animation: guru-highlight-pulse 1s ease-in-out 2;
+}
+@keyframes guru-highlight-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px var(--color-accent),
+      0 0 0 8px var(--color-accent-soft);
+  }
+  50% {
+    box-shadow:
+      0 0 0 5px var(--color-accent),
+      0 0 0 13px var(--color-accent-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "model": "claude-opus-4-8",
+  "permissions": {
+    "allow": ["Bash(npm run *)", "Bash(git *)", "Read", "Edit", "Glob", "Grep"],
+    "deny": ["Bash(rm -rf *)"]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [{ "type": "command", "command": ".claude/hooks/example-hook.sh" }]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [{ "type": "command", "command": ".claude/hooks/run-tests.sh" }]
+      }
+    ]
+  },
+  "outputStyle": "terse",
+  "statusLine": { "type": "command", "command": ".claude/statusline.sh" }
+}

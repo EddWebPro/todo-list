@@ -1,0 +1,73 @@
+import {
+  IconSun,
+  IconMoon,
+  IconLanguage,
+  IconUser,
+  IconUserCircle,
+  IconLogout,
+  IconMenu2,
+  IconX,
+  IconArrowRight,
+  IconChecklist,
+  IconChartBar,
+  IconPlus,
+  IconEdit,
+  IconTrash,
+  IconCheck,
+  IconSettings,
+  IconShieldLock,
+  IconUpload,
+  IconAlertTriangle,
+  IconFlag,
+  IconCalendar,
+  IconHome,
+  IconSearch,
+  IconGripVertical,
+  IconArrowsSort,
+  IconChevronDown,
+  IconBell,
+  IconTag,
+  IconLayoutList,
+  IconLayoutKanban,
+} from '@tabler/icons-vue'
+import type { Component } from 'vue'
+
+/**
+ * The single icon registry (guide §0.6 / §2.4). Feature files reference icons
+ * by kebab-case name through the <Icon> primitive — never importing the icon
+ * library directly. Add a new icon here once; consume it everywhere by name.
+ */
+export const icons = {
+  sun: IconSun,
+  moon: IconMoon,
+  language: IconLanguage,
+  user: IconUser,
+  'user-circle': IconUserCircle,
+  logout: IconLogout,
+  menu: IconMenu2,
+  close: IconX,
+  'arrow-right': IconArrowRight,
+  checklist: IconChecklist,
+  'chart-bar': IconChartBar,
+  plus: IconPlus,
+  edit: IconEdit,
+  trash: IconTrash,
+  check: IconCheck,
+  settings: IconSettings,
+  'shield-lock': IconShieldLock,
+  upload: IconUpload,
+  'alert-triangle': IconAlertTriangle,
+  flag: IconFlag,
+  calendar: IconCalendar,
+  home: IconHome,
+  search: IconSearch,
+  'grip-vertical': IconGripVertical,
+  'arrows-sort': IconArrowsSort,
+  'chevron-down': IconChevronDown,
+  bell: IconBell,
+  tag: IconTag,
+  'layout-list': IconLayoutList,
+  'layout-board': IconLayoutKanban,
+} satisfies Record<string, Component>
+
+export type IconName = keyof typeof icons

@@ -28,3 +28,16 @@ coverage
 *.sw?
 
 *.tsbuildinfo
+
+# Env files (may hold secrets — commit *.env.example instead)
+.env
+.env.*
+!.env.example
+
+# Backend (Go) local database artifacts
+/backend/*.db
+/backend/*.db-*
+
+# Claude (личное, не в git)
+.claude/CLAUDE.local.md
+.claude/settings.local.json

@@ -1,0 +1,74 @@
+/*
+ * Typography & text-color utilities (guide §0.3 / §2.5 / §2.6).
+ * Feature/view files size text with these classes — never a hardcoded font-size
+ * or color. Visual size (.type-*) and document semantics (h1/h2/p) are separate axes.
+ */
+
+.type-display {
+  font-size: var(--font-2xl);
+  line-height: var(--line-tight);
+  font-weight: var(--weight-bold);
+}
+.type-h1 {
+  font-size: var(--font-xl);
+  line-height: var(--line-tight);
+  font-weight: var(--weight-bold);
+}
+.type-h2 {
+  font-size: var(--font-lg);
+  line-height: var(--line-tight);
+  font-weight: var(--weight-semibold);
+}
+.type-h3 {
+  font-size: var(--font-md);
+  line-height: var(--line-tight);
+  font-weight: var(--weight-semibold);
+}
+.type-body {
+  font-size: var(--font-md);
+  line-height: var(--line-normal);
+}
+.type-small {
+  font-size: var(--font-sm);
+  line-height: var(--line-normal);
+}
+.type-caption {
+  font-size: var(--font-xs);
+  line-height: var(--line-normal);
+}
+
+.type-strong {
+  font-weight: var(--weight-semibold);
+}
+.text-strike {
+  text-decoration: line-through;
+}
+
+/* ─── Text color ─────────────────────────── */
+.text-secondary {
+  color: var(--color-text-secondary);
+}
+.text-muted {
+  color: var(--color-text-muted);
+}
+.text-accent {
+  color: var(--color-accent);
+}
+.text-danger {
+  color: var(--color-danger);
+}
+.text-success {
+  color: var(--color-success);
+}
+.text-center {
+  text-align: center;
+}
+
+/* Inline text link (anchor / router-link rendered inside a sentence) */
+.link {
+  color: var(--color-accent);
+  font-weight: var(--weight-semibold);
+}
+.link:hover {
+  color: var(--color-accent-hover);
+}
