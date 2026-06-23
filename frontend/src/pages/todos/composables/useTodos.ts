@@ -11,7 +11,9 @@ export type SortMode = 'manual' | 'due' | 'priority' | 'created'
 export type ViewMode = 'list' | 'board'
 export type BoardGroupBy = 'priority' | 'status'
 
-const PRIORITY_KEYS: readonly string[] = ['high', 'normal', 'low']
+// the priority board also gets a trailing "done" column so completed tasks
+// leave the priority columns instead of piling up there
+const PRIORITY_KEYS: readonly string[] = ['high', 'normal', 'low', 'done']
 const STATUS_KEYS: readonly string[] = ['active', 'done']
 
 function loadLS<T>(key: string, fallback: T): T {
@@ -278,8 +280,10 @@ const visibleTodos = computed(() => {
 const canReorder = computed(() => sortMode.value === 'manual' && !hasActiveFilters.value)
 
 // ── Board (kanban) grouping ─────────────────────────────────────────────────
+// completed tasks always live in the "done" column (both groupings); active
+// tasks land in their priority column or the "active" column
 const boardColumnKey = (t: ITodo, by: BoardGroupBy) =>
-  by === 'priority' ? t.priority : t.isDone ? 'done' : 'active'
+  t.isDone ? 'done' : by === 'priority' ? t.priority : 'active'
 
 // columns (in the user's saved order) each holding their visible tasks
 const boardGroups = computed(() => {

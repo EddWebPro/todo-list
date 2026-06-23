@@ -11,6 +11,9 @@ export default {
     loading: 'Loading…',
     error: 'Something went wrong',
     clear: 'Clear',
+    voiceInput: 'Voice input',
+    details: 'Details',
+    completedAt: 'Completed {date}',
   },
   nav: {
     home: 'Home',
@@ -191,6 +194,7 @@ export default {
       subtasks: 'On a task card, expand “Subtasks” and add steps.',
       search: 'Search and filters live in the left sidebar (above the list on mobile).',
       sort: 'Sorting is in the menu next to the “Your tasks” heading.',
+      view: 'Switch List / Board view from the menu above the task list; on the board you drag tasks between priority and status.',
       reorder: 'In “Manual” sort, drag tasks by the handle on the left.',
       reminders: 'Turn on notifications in Settings — I’ll remind you about due dates.',
       theme: 'Switch the theme with the sun/moon icon in the header.',

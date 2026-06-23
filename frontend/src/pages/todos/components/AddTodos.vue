@@ -71,8 +71,20 @@ const priorityLabels = computed(() => ({
 
       <form @submit.prevent="emit('add-todo')">
         <Stack gap="sm">
-          <FormField v-model="title" :placeholder="t('todos.titlePlaceholder')" />
-          <FormField v-model="desc" multiline :rows="3" :placeholder="t('todos.descPlaceholder')" />
+          <FormField
+            v-model="title"
+            voice
+            :voice-label="t('common.voiceInput')"
+            :placeholder="t('todos.titlePlaceholder')"
+          />
+          <FormField
+            v-model="desc"
+            multiline
+            :rows="3"
+            voice
+            :voice-label="t('common.voiceInput')"
+            :placeholder="t('todos.descPlaceholder')"
+          />
           <DateTimeField v-model="due" :label="t('todos.dueDate')" :clear-label="t('common.clear')" />
           <Stack gap="xs">
             <span class="type-small text-secondary">{{ t('todos.priority') }}</span>

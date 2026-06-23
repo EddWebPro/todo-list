@@ -397,4 +397,20 @@ async function openMobileSearch() {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Phones: the brand + 5 action icons don't fit 375px, so the row overflowed and
+   stretched the whole document. Drop the wide ".guru" wordmark and tighten the
+   gaps so everything fits the viewport. */
+@media (max-width: 768px) {
+  .header-inner {
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+  }
+  .header-actions {
+    gap: var(--space-1);
+  }
+  .brand-logos > img:last-of-type {
+    display: none;
+  }
+}
 </style>

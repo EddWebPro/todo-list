@@ -39,12 +39,22 @@ defineProps<{
   font-size: var(--font-sm);
   color: var(--color-text-secondary);
 }
+/* fixed, comfortable control width so segmented buttons (On/Off) get full room
+   and never clip their labels; controls also stay aligned across rows */
+.control {
+  flex: 0 0 auto;
+  width: 260px;
+  max-width: 100%;
+}
 
 /* phones: label on top, control full-width below */
 @media (max-width: 560px) {
   .setting-row {
     flex-direction: column;
     align-items: stretch;
+  }
+  .control {
+    width: 100%;
   }
 }
 </style>

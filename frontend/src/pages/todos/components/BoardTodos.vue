@@ -79,13 +79,20 @@ const priorityTone = (p: TodoPriority): 'danger' | 'accent' | 'neutral' =>
 const priorityLabel = (p: TodoPriority) =>
   p === 'high' ? t('todos.priorityHigh') : p === 'low' ? t('todos.priorityLow') : t('todos.priorityNormal')
 
-// dragging a card commits its new column (priority / done) then the new order
+// dragging a card commits its new column (priority / done / active) then the
+// new order. The "done" column exists in both groupings.
 async function onCardChange(payload: { columns: { key: string; ids: number[] }[] }) {
   const by = boardGroupBy.value
   for (const col of payload.columns) {
     for (const id of col.ids) {
-      if (by === 'priority') await setPriority(id, col.key as TodoPriority)
-      else await setDone(id, col.key === 'done')
+      if (col.key === 'done') {
+        await setDone(id, true)
+      } else if (by === 'priority') {
+        await setDone(id, false) // moved out of "done" → back to active
+        await setPriority(id, col.key as TodoPriority)
+      } else {
+        await setDone(id, false) // status grouping, "active" column
+      }
     }
   }
   await reorder(payload.columns.flatMap((c) => c.ids))
@@ -201,7 +208,7 @@ async function onCardChange(payload: { columns: { key: string; ids: number[] }[]
                 {{ todo.description }}
               </p>
               <Stack
-                v-if="todo.dueDate || (boardGroupBy === 'status' && todo.priority !== 'normal') || todo.tags.length"
+                v-if="todo.dueDate || ((boardGroupBy === 'status' || todo.isDone) && todo.priority !== 'normal') || todo.tags.length"
                 direction="row"
                 gap="xs"
                 wrap
@@ -210,7 +217,7 @@ async function onCardChange(payload: { columns: { key: string; ids: number[] }[]
                   {{ formatDue(todo.dueDate) }}
                 </Badge>
                 <Badge
-                  v-if="boardGroupBy === 'status' && todo.priority !== 'normal'"
+                  v-if="(boardGroupBy === 'status' || todo.isDone) && todo.priority !== 'normal'"
                   :tone="priorityTone(todo.priority)"
                   icon="flag"
                 >

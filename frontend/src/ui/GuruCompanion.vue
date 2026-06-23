@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import GuruMark from './GuruMark.vue'
 import Icon from './Icon.vue'
 import { useMediaQuery } from '@/shared/composables/useMediaQuery'
-import { matchHelp } from './guruHelp'
+import { useSpeechToText } from '@/shared/composables/useSpeechToText'
+import { matchHelp, type GuruHelpEntry } from './guruHelp'
 
 // A draggable guru companion + tiny assistant: carry it anywhere, click it to
 // ask a question, and it answers and points you to the right spot on the page.
@@ -12,7 +14,16 @@ const SIZE = 76
 const MARGIN = 24
 const STORAGE = 'guru:pos'
 
-const { t, tm, rt } = useI18n()
+const { t, tm, rt, locale } = useI18n()
+const router = useRouter()
+const route = useRoute()
+const {
+  supported: speechSupported,
+  listening,
+  start: startSpeech,
+  stop: stopSpeech,
+} = useSpeechToText()
+const SPEECH_LANG: Record<string, string> = { ru: 'ru-RU', en: 'en-US', kk: 'kk-KZ' }
 
 const pos = ref({ x: 0, y: 0 }) // rendered top-left (viewport-fixed px)
 const anchor = { x: 0, y: 0 } // home it wanders around
@@ -107,9 +118,19 @@ function clearHighlight() {
   }
   if (highlightTimer) window.clearTimeout(highlightTimer)
 }
-function pointTo(selector: string) {
-  const el = document.querySelector(selector) as HTMLElement | null
-  if (!el) return
+// poll for an element that may mount a moment after a route change
+function waitForEl(selector: string, attempts = 24): Promise<HTMLElement | null> {
+  return new Promise((resolve) => {
+    const tick = (n: number) => {
+      const el = document.querySelector(selector) as HTMLElement | null
+      if (el || n <= 0) return resolve(el)
+      window.setTimeout(() => tick(n - 1), 80)
+    }
+    tick(attempts)
+  })
+}
+
+function highlight(el: HTMLElement) {
   el.scrollIntoView({ behavior: reduceMotion.value ? 'auto' : 'smooth', block: 'center' })
   window.setTimeout(() => {
     const r = el.getBoundingClientRect()
@@ -126,20 +147,48 @@ function pointTo(selector: string) {
   }, 350)
 }
 
-function ask() {
+// navigate to the page that holds the answer first, so the guru works from any
+// page (incl. the home page), then point at the element once it has mounted
+async function navigateAndPoint(entry: GuruHelpEntry) {
+  if (entry.route && route.name !== entry.route) {
+    try {
+      await router.push({ name: entry.route })
+    } catch {
+      /* duplicate/aborted navigation — ignore */
+    }
+    await nextTick()
+  }
+  if (!entry.target) return
+  const el = await waitForEl(entry.target)
+  if (el) highlight(el)
+}
+
+async function ask() {
   const q = question.value.trim()
   if (!q) return
   const entry = matchHelp(q)
-  if (entry) {
-    answer.value = t(`guru.answers.${entry.id}`)
-    if (entry.target) pointTo(entry.target)
-  } else {
+  if (!entry) {
     answer.value = t('guru.notFound')
+    return
   }
+  answer.value = t(`guru.answers.${entry.id}`)
+  await navigateAndPoint(entry)
 }
 function askSuggestion(s: string) {
   question.value = s
   ask()
+}
+
+// voice search: dictate the question, then answer/navigate automatically
+function dictateSearch() {
+  if (listening.value) {
+    stopSpeech()
+    return
+  }
+  startSpeech(SPEECH_LANG[locale.value] ?? 'en-US', (text) => {
+    question.value = text
+    ask()
+  })
 }
 
 function wander() {
@@ -166,6 +215,7 @@ onUnmounted(() => {
   document.removeEventListener('keydown', onKey)
   if (wanderTimer) window.clearInterval(wanderTimer)
   clearHighlight()
+  stopSpeech()
 })
 </script>
 
@@ -199,6 +249,17 @@ onUnmounted(() => {
             type="text"
             :placeholder="t('guru.placeholder')"
           />
+          <button
+            v-if="speechSupported"
+            type="button"
+            class="bubble-mic"
+            :class="{ listening }"
+            :aria-label="t('common.voiceInput')"
+            :title="t('common.voiceInput')"
+            @click="dictateSearch"
+          >
+            <Icon name="microphone" :size="18" />
+          </button>
           <button type="submit" class="bubble-send" :disabled="!question.trim()" :aria-label="t('guru.ask')">
             <Icon name="arrow-right" :size="18" />
           </button>
@@ -362,6 +423,42 @@ onUnmounted(() => {
 .bubble-send:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+.bubble-mic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-md);
+  height: var(--control-md);
+  flex-shrink: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    background var(--transition-fast);
+}
+.bubble-mic:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.bubble-mic.listening {
+  color: var(--accent-contrast);
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+  animation: bubble-mic-pulse 1s ease-in-out infinite;
+}
+@keyframes bubble-mic-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
 .bubble-chips {
   display: flex;

@@ -17,12 +17,14 @@ import TagChip from '@/ui/TagChip.vue'
 import SubtaskPanel from '@/ui/SubtaskPanel.vue'
 import Badge from '@/ui/Badge.vue'
 import SortMenu from '@/ui/SortMenu.vue'
+import Collapsible from '@/ui/Collapsible.vue'
+import DoneTaskItem from './DoneTaskItem.vue'
 import IconButton from '@/ui/IconButton.vue'
 import Icon from '@/ui/Icon.vue'
 import EmptyState from '@/ui/EmptyState.vue'
 import { dueStatus, formatDue } from '@/shared/utils/datetime'
 
-defineProps<{
+const props = defineProps<{
   todoList: ITodo[]
   isEditing: number | null
   sortMode: SortMode
@@ -32,6 +34,10 @@ defineProps<{
   loading?: boolean
   error?: string | null
 }>()
+
+// keep completed tasks out of the active list — they live in their own block
+const activeTodos = computed(() => props.todoList.filter((t) => !t.isDone))
+const doneTodos = computed(() => props.todoList.filter((t) => t.isDone))
 
 const emit = defineEmits<{
   (e: 'toggle-done', id: number): void
@@ -82,10 +88,10 @@ const priorityLabel = (p: TodoPriority) =>
       <p v-if="loading" class="type-small text-muted">{{ t('common.loading') }}</p>
       <p v-else-if="error" class="type-small text-danger">{{ t('common.error') }}</p>
 
-      <template v-else>
+      <template v-else-if="todoList.length">
         <DraggableList
-          v-if="todoList.length"
-          :model-value="todoList"
+          v-if="activeTodos.length"
+          :model-value="activeTodos"
           :disabled="!canReorder"
           @reorder="emit('reorder-todos', $event.map((todo) => todo.id))"
         >
@@ -196,19 +202,35 @@ const priorityLabel = (p: TodoPriority) =>
           </template>
         </DraggableList>
 
-        <EmptyState
-          v-else-if="filtered"
-          icon="search"
-          :title="t('todos.noResults')"
-          :text="t('todos.noResultsHint')"
-        />
-        <EmptyState
-          v-else
-          icon="checklist"
-          :title="t('todos.emptyTitle')"
-          :text="t('todos.emptyHint')"
-        />
+        <Collapsible
+          v-if="doneTodos.length"
+          :label="`${t('todos.filterDone')} (${doneTodos.length})`"
+          :open="!activeTodos.length"
+        >
+          <Stack gap="xs">
+            <DoneTaskItem
+              v-for="todo in doneTodos"
+              :key="todo.id"
+              :todo="todo"
+              @toggle-done="emit('toggle-done', $event)"
+              @delete-todo="emit('delete-todo', $event)"
+            />
+          </Stack>
+        </Collapsible>
       </template>
+
+      <EmptyState
+        v-else-if="filtered"
+        icon="search"
+        :title="t('todos.noResults')"
+        :text="t('todos.noResultsHint')"
+      />
+      <EmptyState
+        v-else
+        icon="checklist"
+        :title="t('todos.emptyTitle')"
+        :text="t('todos.emptyHint')"
+      />
     </Stack>
   </Card>
 </template>

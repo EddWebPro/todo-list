@@ -29,6 +29,8 @@ import {
   IconTag,
   IconLayoutList,
   IconLayoutKanban,
+  IconMicrophone,
+  IconChevronUp,
 } from '@tabler/icons-vue'
 import type { Component } from 'vue'
 
@@ -68,6 +70,8 @@ export const icons = {
   tag: IconTag,
   'layout-list': IconLayoutList,
   'layout-board': IconLayoutKanban,
+  microphone: IconMicrophone,
+  'chevron-up': IconChevronUp,
 } satisfies Record<string, Component>
 
 export type IconName = keyof typeof icons
